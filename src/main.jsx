@@ -1,14 +1,18 @@
 import {StrictMode} from 'react'
 import {createRoot} from 'react-dom/client'
 import App from './App.jsx'
+import {QRPage} from './components/QRPage'
 import {preloadAssets} from './assets'
 import {BRAND, EXPERIENCE} from './config'
 import './index.css'
 import './pwa'
 import './fullscreen'
 
+// `/qr` or `?qr`: the share poster (QRPage), no AR. Everything else is the app.
+const qrPage = /\/qr\/?$/.test(location.pathname) || new URLSearchParams(location.search).has('qr')
+
 // Start downloading every effect's files now, while the start screen is up (assets.js).
-preloadAssets()
+if (!qrPage) preloadAssets()
 
 document.title = `${EXPERIENCE.brand} ${EXPERIENCE.product} AR`
 // Brand colours: Tailwind v4 utilities read these variables at runtime (text-gold,
@@ -19,6 +23,6 @@ for (const [token, value] of Object.entries({gold: BRAND.theme?.accent, teal: BR
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
-    <App />
+    {qrPage ? <QRPage /> : <App />}
   </StrictMode>
 )
