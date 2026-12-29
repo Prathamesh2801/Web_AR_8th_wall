@@ -12,7 +12,8 @@
     "generate-targets": "node scripts/generate-targets.mjs",
     "generate-pwa": "node scripts/generate-pwa.mjs",
     "qr": "node -e \"const u=process.argv[1];u?require('qrcode-terminal').generate(u,{small:true}):console.log('usage: npm run qr -- <link>')\"",
-    "test": "node --test"
+    "test": "node --test",
+    "start": "node scripts/start.mjs"
   },
   "dependencies": {
     "qrcode-terminal": "^0.12.0",
@@ -28,6 +29,7 @@
     "@types/react": "^19.2.18",
     "@types/react-dom": "^19.2.4",
     "@vitejs/plugin-react": "^6.1.0",
+    "cloudflared": "^0.9.0",
     "oxlint": "^1.79.0",
     "tailwindcss": "^4.3.3",
     "vite": "^8.2.2",

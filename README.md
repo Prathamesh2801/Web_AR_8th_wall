@@ -12,16 +12,22 @@ bottle label → camera → 8th Wall cylindrical image targets (3 crops, full wr
 
 Open-source 8th Wall engine. No account, no API key, no backend, no `.env`.
 
-## Quick start
+## Start here (coming back after a while? just this)
 
 ```bash
-npm install
-npm run dev
+npm install     # once, or after a git pull
+npm start       # pick 1, 2 or 3, then scan the QR in the terminal with your phone camera
 ```
 
-Open the printed **Network** URL (e.g. `https://192.168.1.20:5173/`) on a phone on the
-same Wi-Fi and accept the self-signed certificate (*Advanced → Proceed*). The camera only
-works over HTTPS. iPhone: Safari only, not in-app browsers.
+1. **Try on my phone**: live code, edits reload on the phone.
+2. **Test the real build**: final speed; use this for the iPhone/iPad home-screen app.
+3. **QR stand page**: open the printed link on a tablet; visitors scan the tablet.
+
+`npm start` makes its own public HTTPS link (Cloudflare quick tunnel: no account, no VS
+Code ports; a new link every run). Other brand: add `?brand=supradyn` to the link. Stop: Ctrl+C.
+iPhone: Safari only, not in-app browsers. Fallbacks if Cloudflare is down: `npm run tunnel`
+(VS Code forwarded port, see CLAUDE.md) or `npm run dev` on the same Wi-Fi (accept the
+self-signed certificate).
 
 Add `?debug` to the URL for the debug panel (tracking telemetry, lead target, occlusion
 outline, animation speed).

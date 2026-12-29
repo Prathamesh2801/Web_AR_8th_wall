@@ -7,6 +7,7 @@ open-source 8th Wall engine (2026). No backend, no account, no API keys, **no `.
 ## Commands
 
 ```bash
+npm start                 # THE way to test on a phone: menu (1 live dev / 2 production build / 3 /qr stand page) -> Cloudflare quick tunnel (no account, no VS Code ports) -> QR. scripts/start.mjs; `npm start -- 2` skips the menu
 npm run dev               # HTTPS dev server on the LAN (camera needs HTTPS) â€” open the Network URL on a phone
 npm run tunnel -- <url>   # HTTP dev server behind a VS Code forwarded port (real HTTPS, no cert warning) + QR in the terminal; URL remembered in .tunnel-url.local
 npm run tunnel -- --preview <url>  # same for the PRODUCTION build (build + preview on 4173): test the iOS home-screen app with this. Plain `npm run preview` behind a tunnel = white page (mkcert HTTPS + host block)

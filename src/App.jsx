@@ -57,7 +57,14 @@ export default function App() {
     for (const E of [window.DeviceMotionEvent, window.DeviceOrientationEvent]) E?.requestPermission?.().catch(() => {})
     unlockSound()
     setStarted(true)
-    startAR(canvas)
+    // Brave: the engine lists it as an in-app browser (navigator.brave), and XRExtras then
+    // stops AR and shows "Start AR" (= reopen in Chrome) if the camera prompt is still open
+    // 3 s after it asked. Every `npm start` link is a new site = a new prompt, so it always
+    // fired. Ask for the camera first; the engine then gets the stream at once.
+    if (navigator.brave) {
+      const go = () => startAR(canvas)
+      navigator.mediaDevices.getUserMedia({video: true}).then(s => s.getTracks().forEach(t => t.stop())).then(go, go)
+    } else startAR(canvas)
   }, [])
 
   // Lock cue: sound + haptic on the first lock and on re-locks after a real absence
