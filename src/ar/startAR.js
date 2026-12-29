@@ -11,6 +11,7 @@ import * as THREE from 'three'
 
 import {fetchAsset} from '../assets'
 import {BRAND, TRACKING, brandFile} from '../config'
+import {cameraLive} from '../fullscreen'
 import {isIOS, isInstalled} from '../pwa'
 import {CAMERA_SAMPLE_PX} from './cameraLight'
 import {createImageTargetPipelineModule} from './imageTargetPipelineModule'
@@ -118,6 +119,7 @@ const watchdog = {
     clearTimeout(stallTimer)
     stallTimer = null
     steps.push('first frame')
+    cameraLive()
   },
 }
 

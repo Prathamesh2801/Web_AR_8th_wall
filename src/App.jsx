@@ -3,6 +3,7 @@ import {useCallback, useEffect, useRef, useState, useSyncExternalStore} from 're
 import {ANIMATIONS, DEBUG, GROUPS, TRACKING, enabledAnimationIds} from './config'
 import {TUNING_ALLOWED} from './tuning' // first: applies saved dashboard edits to config
 import {startAR, checkSupport, takePhoto} from './ar/startAR'
+import {enterFullscreen} from './fullscreen'
 import {haptic, playSound, unlockSound} from './sound'
 import {TrackingState, trackingStore} from './ar/trackingStore'
 import {AROverlay} from './components/ar/AROverlay'
@@ -56,6 +57,7 @@ export default function App() {
     // synchronously, before anything awaits; the engine then finds it granted.
     for (const E of [window.DeviceMotionEvent, window.DeviceOrientationEvent]) E?.requestPermission?.().catch(() => {})
     unlockSound()
+    enterFullscreen() // Android: inside this tap or the browser refuses (fullscreen.js)
     setStarted(true)
     // Brave: the engine lists it as an in-app browser (navigator.brave), and XRExtras then
     // stops AR and shows "Start AR" (= reopen in Chrome) if the camera prompt is still open

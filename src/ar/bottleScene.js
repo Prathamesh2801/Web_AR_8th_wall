@@ -15,7 +15,7 @@ import {ANIMATION_FACTORIES} from './animations'
 import {createOcclusionProxy} from './occlusionProxy'
 import {ANIMATIONS, OCCLUSION, TRACKING, enabledAnimationIds, animationConfig} from '../config'
 
-const TAP_SLOP_PX = 12 // finger travel still counted as a tap (same as fullscreen.js)
+const TAP_SLOP_PX = 12 // finger travel still counted as a tap
 
 export const createBottleScene = ({onSelect} = {}) => {
   // Driven by the tracker. Hidden until the bottle is found.

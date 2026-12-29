@@ -1,28 +1,25 @@
 /**
- * Double-tap the camera view to ENTER full screen (hides Android Chrome's address and
- * navigation bars). Never exits: quick taps while playing Arcade threw players out of full
- * screen; leaving is the system's job (Android back / swipe gesture). iPhone Safari has no
- * Fullscreen API for pages, so there it does nothing (the home-screen app is the way: pwa.js).
+ * Full screen on the Start tap (hides Android Chrome's address and navigation bars). No
+ * double-tap gesture: a tap gesture inside the AR view collided with play (Arcade taps).
+ * Never exits on its own; leaving is the system's job (Android back / swipe gesture).
  *
- * Own double-tap timing on pointerup, not `dblclick`: mobile browsers don't reliably fire
- * dblclick, and pointerup still counts as the user gesture requestFullscreen needs.
- * Listens on the document, not the canvas: React's #root and XRExtras' layers sit above
- * the canvas, so a canvas-only listener could miss taps. Works anywhere, start screen
- * included, except on controls and inside [data-no-fullscreen] (the lens menu), so quick
- * taps on the shutter or the carousel never trigger it. A press that MOVED (spinning the
- * start screen's 3D bottle, scrolling) is not a tap, so drags never trigger it either.
- * A refusal (e.g. the in-app browser a QR scanner opens) shows a short note instead of
- * failing silently.
+ * Chrome drops full screen when the camera permission prompt opens (first visit, and every
+ * new `npm start` link = a new site). Requesting it again needs a fresh tap, so: if full
+ * screen ends BEFORE the first camera frame, the next tap anywhere puts it back, once, with
+ * a hint. An exit after the camera is live is the user's choice and is left alone.
+ *
+ * Skipped where it can't or needn't work: no API (iPhone Safari: the home-screen app is
+ * the way, pwa.js), installed app (already full screen), mouse-only screens (desktop).
  */
 import {isInstalled} from './pwa'
-
-const DOUBLE_TAP_MS = 350
-const TAP_SLOP_PX = 12 // finger travel still counted as a tap
-const CONTROLS = 'button, a, input, select, textarea, [role="button"], [data-no-fullscreen]'
 
 const el = document.documentElement
 const request = el.requestFullscreen || el.webkitRequestFullscreen
 const current = () => document.fullscreenElement || document.webkitFullscreenElement
+const wanted = !!request && !isInstalled() && matchMedia('(pointer: coarse)').matches
+
+let live = false // first camera frame drawn
+let pending = false // lost to the permission prompt: next tap restores it
 
 const note = (text) => {
   const n = document.createElement('div')
@@ -34,25 +31,29 @@ const note = (text) => {
   setTimeout(() => n.remove(), 2500)
 }
 
-const enter = () => {
-  if (current()) return
-  if (!request) return note('Full screen isn’t supported in this browser')
-  Promise.resolve(request.call(el, {navigationUI: 'hide'}))
-    .catch(() => note('Full screen blocked here. Open the page in Chrome'))
+/** Call inside a tap (the Start button): browsers allow full screen only from a gesture. */
+export const enterFullscreen = () => {
+  if (!wanted || current()) return
+  // Refused (e.g. the in-app browser a QR scanner opens): AR still runs, just not full screen.
+  Promise.resolve(request.call(el, {navigationUI: 'hide'})).catch(() => {})
 }
 
-// iPhone Safari: no API at all, so don't even listen. Installed app: already full screen.
-if (request && !isInstalled()) {
-  let last = 0
-  let downX = 0
-  let downY = 0
-  document.addEventListener('pointerdown', (e) => { downX = e.clientX; downY = e.clientY },
-    {capture: true, passive: true})
-  document.addEventListener('pointerup', (e) => {
-    if (!e.isPrimary || e.target.closest?.(CONTROLS)) return
-    if (Math.hypot(e.clientX - downX, e.clientY - downY) > TAP_SLOP_PX) { last = 0; return }
-    if (e.timeStamp - last > DOUBLE_TAP_MS) { last = e.timeStamp; return }
-    last = 0 // a third tap starts a new pair
-    enter()
+/** startAR: the camera is live; any full-screen exit from now on is the user's. */
+export const cameraLive = () => {
+  if (live) return
+  live = true
+  if (pending) note('Tap anywhere for full screen')
+}
+
+if (wanted) {
+  const onChange = () => { if (!current() && !live) pending = true }
+  document.addEventListener('fullscreenchange', onChange)
+  document.addEventListener('webkitfullscreenchange', onChange)
+  // pointerup counts as the user gesture requestFullscreen needs. Capture phase: React's
+  // #root and XRExtras' layers sit above the canvas.
+  document.addEventListener('pointerup', () => {
+    if (!pending || !live) return
+    pending = false
+    enterFullscreen()
   }, {capture: true, passive: true})
 }
