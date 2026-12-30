@@ -1,4 +1,4 @@
-import {useEffect, useState} from 'react'
+import {useEffect, useRef, useState} from 'react'
 import QRCode from 'qrcode-terminal/vendor/QRCode'
 import QRErrorCorrectLevel from 'qrcode-terminal/vendor/QRCode/QRErrorCorrectLevel'
 
@@ -45,8 +45,19 @@ export const QRPage = () => {
     setTimeout(() => setCopied(false), 1500)
   })
 
+  // Double-tap anywhere = full screen (Android; enter only, leave with the back gesture). Safe
+  // here, unlike the AR view (fullscreen.js): this page has nothing to play. Own timing on
+  // pointerup: mobile browsers don't reliably fire dblclick, and pointerup is a user gesture.
+  const lastTap = useRef(0)
+  const onPointerUp = (e) => {
+    if (e.timeStamp - lastTap.current > 350) { lastTap.current = e.timeStamp; return }
+    lastTap.current = 0
+    const el = document.documentElement
+    if (!document.fullscreenElement) (el.requestFullscreen || el.webkitRequestFullscreen)?.call(el, {navigationUI: 'hide'})?.catch?.(() => {})
+  }
+
   return (
-    <div className="fixed inset-0 z-50 overflow-y-auto bg-neutral-950 text-white">
+    <div onPointerUp={onPointerUp} className="fixed inset-0 z-50 overflow-y-auto bg-neutral-950 text-white">
       <div
         aria-hidden="true"
         className="pointer-events-none fixed inset-0"
@@ -96,7 +107,7 @@ export const QRPage = () => {
 
       </main>
       <p className="pointer-events-none fixed inset-x-0 bottom-0 truncate px-4 pb-[calc(env(safe-area-inset-bottom,0px)+0.5rem)] text-center text-[11px] text-white/35">
-        {copied ? 'Link copied' : url.replace(/^https?:\/\//, '')}
+        {copied ? 'Link copied' : `${url.replace(/^https?:\/\//, '')}${document.documentElement.requestFullscreen ? '  ·  double-tap for full screen' : ''}`}
       </p>
     </div>
   )
